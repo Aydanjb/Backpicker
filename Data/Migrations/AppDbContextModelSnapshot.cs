@@ -17,12 +17,12 @@ namespace Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.4")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Backend.Data.Models.Product", b =>
+            modelBuilder.Entity("Data.Models.Product", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -38,7 +38,6 @@ namespace Data.Migrations
                         .HasColumnName("brand");
 
                     b.Property<string>("Category")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
                         .HasColumnName("category");
@@ -62,10 +61,14 @@ namespace Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_products");
 
+                    b.HasIndex("MatchKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_products_match_key");
+
                     b.ToTable("products", (string)null);
                 });
 
-            modelBuilder.Entity("Backend.Data.Models.ProductWeight", b =>
+            modelBuilder.Entity("Data.Models.ProductWeight", b =>
                 {
                     b.Property<int>("ProductId")
                         .HasColumnType("integer")
@@ -76,10 +79,13 @@ namespace Data.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("size");
 
+                    b.Property<int>("Grams")
+                        .HasColumnType("integer")
+                        .HasColumnName("grams");
+
                     b.Property<string>("Weight")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasColumnType("text")
                         .HasColumnName("weight");
 
                     b.HasKey("ProductId", "Size")
@@ -88,7 +94,7 @@ namespace Data.Migrations
                     b.ToTable("product_weights", (string)null);
                 });
 
-            modelBuilder.Entity("Backend.Data.Models.Retailer", b =>
+            modelBuilder.Entity("Data.Models.Retailer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -102,6 +108,7 @@ namespace Data.Migrations
                         .HasColumnName("created_at");
 
                     b.Property<string>("Name")
+                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
                         .HasColumnName("name");
@@ -114,10 +121,14 @@ namespace Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_retailers");
 
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_retailers_name");
+
                     b.ToTable("retailers", (string)null);
                 });
 
-            modelBuilder.Entity("Backend.Data.Models.RetailerProduct", b =>
+            modelBuilder.Entity("Data.Models.RetailerProduct", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -127,8 +138,7 @@ namespace Data.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("CategoryRaw")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasColumnType("text")
                         .HasColumnName("category_raw");
 
                     b.Property<DateTime>("CreatedAt")
@@ -144,7 +154,6 @@ namespace Data.Migrations
                         .HasColumnName("product_id");
 
                     b.Property<string>("ProductImageUrl")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)")
                         .HasColumnName("product_image_url");
@@ -155,7 +164,7 @@ namespace Data.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("product_url");
 
-                    b.Property<double>("Rating")
+                    b.Property<double?>("Rating")
                         .HasColumnType("double precision")
                         .HasColumnName("rating");
 
@@ -177,8 +186,7 @@ namespace Data.Migrations
                         .HasColumnName("updated_at");
 
                     b.Property<string>("WeightRaw")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasColumnType("text")
                         .HasColumnName("weight_raw");
 
                     b.HasKey("Id")
@@ -194,9 +202,9 @@ namespace Data.Migrations
                     b.ToTable("retailer_products", (string)null);
                 });
 
-            modelBuilder.Entity("Backend.Data.Models.ProductWeight", b =>
+            modelBuilder.Entity("Data.Models.ProductWeight", b =>
                 {
-                    b.HasOne("Backend.Data.Models.Product", "Product")
+                    b.HasOne("Data.Models.Product", "Product")
                         .WithMany("Weights")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -206,16 +214,16 @@ namespace Data.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("Backend.Data.Models.RetailerProduct", b =>
+            modelBuilder.Entity("Data.Models.RetailerProduct", b =>
                 {
-                    b.HasOne("Backend.Data.Models.Product", "Product")
+                    b.HasOne("Data.Models.Product", "Product")
                         .WithMany("RetailerProducts")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_retailer_products_products_product_id");
 
-                    b.HasOne("Backend.Data.Models.Retailer", "Retailer")
+                    b.HasOne("Data.Models.Retailer", "Retailer")
                         .WithMany("RetailerProducts")
                         .HasForeignKey("RetailerId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -227,14 +235,14 @@ namespace Data.Migrations
                     b.Navigation("Retailer");
                 });
 
-            modelBuilder.Entity("Backend.Data.Models.Product", b =>
+            modelBuilder.Entity("Data.Models.Product", b =>
                 {
                     b.Navigation("RetailerProducts");
 
                     b.Navigation("Weights");
                 });
 
-            modelBuilder.Entity("Backend.Data.Models.Retailer", b =>
+            modelBuilder.Entity("Data.Models.Retailer", b =>
                 {
                     b.Navigation("RetailerProducts");
                 });
