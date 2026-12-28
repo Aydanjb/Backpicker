@@ -1,6 +1,4 @@
 ﻿import type { JSX } from 'react';
-import { Link } from 'react-router';
-import { IconPlus } from '@tabler/icons-react';
 import {
 	Table,
 	TableBody,
@@ -10,7 +8,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '@/components/ui/table';
-import { Button } from '@/components/ui/button.tsx';
+import EmptyRow from '@/components/EmptyRow.tsx';
 import ListRow from './ListRow';
 import MiscRow from '@/components/MiscRow.tsx';
 import { kitTotals, MISC, SLOTS } from '@/lib/kit.ts';
@@ -26,14 +24,17 @@ function List({ className }: Props): JSX.Element {
 	const totals = kitTotals(kit);
 
 	return (
-		<Table className={className}>
+		<Table className={`min-w-4xl table-fixed ${className ?? ''}`}>
 			<TableHeader>
 				<TableRow>
-					<TableHead>Item</TableHead>
+					<TableHead className="w-44">Item</TableHead>
 					<TableHead>Selection</TableHead>
-					<TableHead>Weight</TableHead>
-					<TableHead>Price</TableHead>
-					<TableHead>Where</TableHead>
+					<TableHead className="w-52">Weight</TableHead>
+					<TableHead className="w-28">Price</TableHead>
+					<TableHead className="w-28">Where</TableHead>
+					<TableHead className="w-36">
+						<span className="sr-only">Actions</span>
+					</TableHead>
 				</TableRow>
 			</TableHeader>
 			<TableBody>
@@ -73,27 +74,26 @@ function List({ className }: Props): JSX.Element {
 						}
 					/>
 				))}
-				<TableRow>
-					<TableCell className="text-muted-foreground">
-						Misc
-					</TableCell>
-					<TableCell>
-						<Button
-							variant="outline"
-							render={<Link to={`/products/${MISC}`} />}
-						>
-							<IconPlus stroke={3} data-icon="inline-start" /> Add
-							a misc item
-						</Button>
-					</TableCell>
-				</TableRow>
+				<EmptyRow
+					label={
+						<span className="font-medium text-muted-foreground">
+							Misc
+						</span>
+					}
+					to={`/products/${MISC}`}
+					action="Add a misc item"
+				/>
 			</TableBody>
 			<TableFooter>
-				<TableRow className="text-xl font-bold">
+				<TableRow className="text-base font-semibold">
 					<TableCell colSpan={2}>Total</TableCell>
-					<TableCell>{formatWeight(totals.grams)}</TableCell>
-					<TableCell>{formatPrice(totals.priceCents)}</TableCell>
-					<TableCell />
+					<TableCell className="tabular-nums">
+						{formatWeight(totals.grams)}
+					</TableCell>
+					<TableCell className="tabular-nums">
+						{formatPrice(totals.priceCents)}
+					</TableCell>
+					<TableCell colSpan={2} />
 				</TableRow>
 			</TableFooter>
 		</Table>

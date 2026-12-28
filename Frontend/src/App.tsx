@@ -10,19 +10,14 @@ function App() {
 	return (
 		<QueryClientProvider client={queryClient}>
 			<KitProvider>
-				<div>
-					<h1 className="mx-2.5 mbs-2.5 text-3xl font-bold">
+				<div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6">
+					<h1 className="text-3xl font-bold">
 						<Link to="/">Backpicker</Link>
 					</h1>
-					<div className="mx-auto mbs-2.5 max-w-7xl">
-						<Routes>
-							<Route path="/" element={<List />} />
-							<Route
-								path="/products/:item"
-								element={<Browse />}
-							/>
-						</Routes>
-					</div>
+					<Routes>
+						<Route path="/" element={<List />} />
+						<Route path="/products/:item" element={<Browse />} />
+					</Routes>
 				</div>
 			</KitProvider>
 		</QueryClientProvider>

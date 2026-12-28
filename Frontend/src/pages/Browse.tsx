@@ -18,7 +18,7 @@ import type { Product } from '@/lib/types.tsx';
 import { useDebouncedValue } from '@/lib/useDebouncedValue.ts';
 import { formatPrice, formatRating, formatWeights } from '@/lib/utils.ts';
 
-const COLUMN_COUNT = 5;
+const COLUMN_COUNT = 6;
 
 function Browse() {
 	const { item = '' } = useParams();
@@ -47,10 +47,14 @@ function Browse() {
 	return (
 		<div className="flex flex-col gap-4">
 			<div className="flex items-center justify-between">
-				<h2 className="text-2xl font-bold capitalize">
+				<h2 className="text-2xl font-semibold">
 					{isMisc ? 'Add a misc item' : `Choose a ${item}`}
 				</h2>
-				<Button variant="outline" onClick={() => navigate('/')}>
+				<Button
+					variant="outline"
+					size="sm"
+					onClick={() => navigate('/')}
+				>
 					Back to kit
 				</Button>
 			</div>
@@ -60,20 +64,25 @@ function Browse() {
 				value={search}
 				onChange={(e) => setSearch(e.target.value)}
 				placeholder={
-					isMisc ? 'Search the whole catalog' : `Search ${item}s`
+					isMisc
+						? 'Search the whole catalog'
+						: `Search ${item.toLowerCase()}s`
 				}
 				aria-label="Search products"
-				className="w-full max-w-sm rounded-md border border-input bg-transparent px-3 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+				className="h-8 w-full max-w-sm rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 			/>
 
-			<Table>
+			<Table className="min-w-3xl table-fixed">
 				<TableHeader>
 					<TableRow>
 						<TableHead>Name</TableHead>
-						<TableHead>Weight</TableHead>
-						<TableHead>Price</TableHead>
-						<TableHead>Rating</TableHead>
-						<TableHead>Where</TableHead>
+						<TableHead className="w-52">Weight</TableHead>
+						<TableHead className="w-28">Price</TableHead>
+						<TableHead className="w-32">Rating</TableHead>
+						<TableHead className="w-28">Where</TableHead>
+						<TableHead className="w-24">
+							<span className="sr-only">Actions</span>
+						</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
@@ -86,35 +95,31 @@ function Browse() {
 					) : (
 						data.map((product) => (
 							<TableRow key={product.id}>
-								<TableCell>
+								<TableCell className="whitespace-normal">
 									<ProductSummary product={product} />
 								</TableCell>
-								<TableCell>
+								<TableCell className="tabular-nums">
 									{formatWeights(product.weights)}
 								</TableCell>
-								<TableCell className="font-bold text-green-600">
+								<TableCell className="font-semibold text-green-700 tabular-nums">
 									{formatPrice(product.priceCents)}
 								</TableCell>
-								<TableCell>
+								<TableCell className="tabular-nums">
 									{formatRating(
 										product.rating,
 										product.reviewCount
 									)}
 								</TableCell>
 								<TableCell>
-									<div className="flex flex-row items-center gap-6">
-										<a href={product.link}>
-											<RetailerLogo
-												retailer={product.retailer}
-											/>
-										</a>
-										<Button
-											className="bg-blue-600"
-											onClick={() => select(product)}
-										>
-											{isMisc ? 'Add' : 'Select'}
-										</Button>
-									</div>
+									<RetailerLogo retailer={product.retailer} />
+								</TableCell>
+								<TableCell className="text-right">
+									<Button
+										size="sm"
+										onClick={() => select(product)}
+									>
+										{isMisc ? 'Add' : 'Select'}
+									</Button>
 								</TableCell>
 							</TableRow>
 						))

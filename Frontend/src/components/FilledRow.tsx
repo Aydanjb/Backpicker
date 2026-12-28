@@ -1,7 +1,7 @@
 ﻿import { Link } from 'react-router';
 import { TableCell, TableRow } from '@/components/ui/table';
 import type { KitEntry, Slot } from '@/lib/types';
-import { Button } from './ui/button';
+import ListingActions from '@/components/ListingActions.tsx';
 import ProductSummary from '@/components/ProductSummary.tsx';
 import RetailerLogo from '@/components/RetailerLogo.tsx';
 import WeightPicker from '@/components/WeightPicker.tsx';
@@ -19,32 +19,28 @@ function FilledRow({ slot, entry, onSizeChange, onRemove }: props) {
 
 	return (
 		<TableRow>
-			<TableCell className="capitalize underline">
-				<Link to={`/products/${slot.label}`}>{slot.label}</Link>
+			<TableCell className="whitespace-normal">
+				<Link
+					to={`/products/${slot.label}`}
+					className="font-medium hover:underline"
+				>
+					{slot.label}
+				</Link>
 			</TableCell>
-			<TableCell>
+			<TableCell className="whitespace-normal">
 				<ProductSummary product={product} />
 			</TableCell>
 			<TableCell>
 				<WeightPicker entry={entry} onChange={onSizeChange} />
 			</TableCell>
-			<TableCell className="font-bold text-green-600">
+			<TableCell className="font-semibold text-green-700 tabular-nums">
 				{formatPrice(product.priceCents)}
 			</TableCell>
 			<TableCell>
-				<div className="flex flex-row gap-6">
-					<a href={product.link}>
-						<RetailerLogo retailer={product.retailer} />
-					</a>
-					<div className="space-x-2">
-						<a href={product.link}>
-							<Button className="bg-green-600">Buy</Button>
-						</a>
-						<Button variant="destructive" onClick={onRemove}>
-							Remove
-						</Button>
-					</div>
-				</div>
+				<RetailerLogo retailer={product.retailer} />
+			</TableCell>
+			<TableCell>
+				<ListingActions product={product} onRemove={onRemove} />
 			</TableCell>
 		</TableRow>
 	);

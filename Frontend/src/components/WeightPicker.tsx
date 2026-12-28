@@ -9,22 +9,30 @@ interface Props {
 
 function WeightPicker({ entry, onChange }: Props) {
 	const { weights } = entry.product;
-	if (weights.length <= 1) return <>{formatWeights(weights)}</>;
+	if (weights.length <= 1)
+		return <span className="tabular-nums">{formatWeights(weights)}</span>;
+
+	const current = selectedWeight(entry);
 
 	return (
 		<select
-			value={selectedWeight(entry)?.size}
+			value={current?.size}
 			onChange={(e) => onChange(e.target.value)}
 			aria-label="Size"
-			className="rounded-md border border-input bg-transparent px-2 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+			title={current ? sizeLabel(current.size) : undefined}
+			className="h-8 w-full truncate rounded-md border border-input bg-transparent px-2 text-sm tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 		>
 			{weights.map((w) => (
 				<option key={w.size} value={w.size}>
-					{w.size || 'Standard'} · {formatWeight(w.grams)}
+					{formatWeight(w.grams)} · {sizeLabel(w.size)}
 				</option>
 			))}
 		</select>
 	);
+}
+
+function sizeLabel(size: string) {
+	return size || 'Standard';
 }
 
 export default WeightPicker;

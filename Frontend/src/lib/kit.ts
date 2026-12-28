@@ -81,7 +81,6 @@ function newEntry(product: Product): KitEntry {
 	return { product, size: lightestWeight(product.weights)?.size };
 }
 
-// The id is generated here, not in the reducer, so the reducer stays pure.
 export function addMiscItem(product: Product): KitAction {
 	return {
 		type: 'addMisc',
@@ -138,7 +137,6 @@ export function loadKit(fallback: Kit): Kit {
 	}
 }
 
-// Kits saved before sizes existed stored the product directly in each slot.
 function upgradeSlots(slots: Kit['slots']): Kit['slots'] {
 	return Object.fromEntries(
 		Object.entries(slots).map(([slot, value]) => [
@@ -154,6 +152,5 @@ export function saveKit(kit: Kit) {
 	try {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(kit));
 	} catch {
-		// Storage can be full or disabled; the kit still works for this session.
 	}
 }

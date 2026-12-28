@@ -5,9 +5,17 @@ interface Props {
 }
 
 function RetailerLogo({ retailer }: Props) {
-	if (retailer === 'rei') return <img src={REILogo} alt="REI" width="50" />;
-
-	return <span className="text-sm font-semibold capitalize">{retailer}</span>;
+	return (
+		<span className="flex h-8 w-24 items-center">
+			{retailer === 'rei' ? (
+				<img src={REILogo} alt="REI" className="h-7 w-auto" />
+			) : (
+				<span className="truncate text-sm font-semibold capitalize">
+					{retailer}
+				</span>
+			)}
+		</span>
+	);
 }
 
 export default RetailerLogo;

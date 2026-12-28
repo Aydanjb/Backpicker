@@ -1,4 +1,5 @@
-﻿import type { KitEntry, Slot } from '@/lib/types.tsx';
+﻿import { Link } from 'react-router';
+import type { KitEntry, Slot } from '@/lib/types.tsx';
 import EmptyRow from './EmptyRow';
 import FilledRow from '@/components/FilledRow.tsx';
 
@@ -9,7 +10,21 @@ interface props {
 	onRemove: () => void;
 }
 function ListRow({ slot, entry, onSizeChange, onRemove }: props) {
-	if (!entry) return <EmptyRow slot={slot} />;
+	const to = `/products/${slot.label}`;
+
+	if (!entry)
+		return (
+			<EmptyRow
+				label={
+					<Link to={to} className="font-medium hover:underline">
+						{slot.label}
+					</Link>
+				}
+				to={to}
+				action={`Add a ${slot.label.toLowerCase()}`}
+			/>
+		);
+
 	return (
 		<FilledRow
 			slot={slot}
