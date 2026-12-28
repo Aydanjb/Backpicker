@@ -41,7 +41,14 @@ function List({ className }: Props): JSX.Element {
 					<ListRow
 						key={slot.id}
 						slot={slot}
-						product={kit.slots[slot.label]}
+						entry={kit.slots[slot.label]}
+						onSizeChange={(size) =>
+							dispatch({
+								type: 'chooseSlotSize',
+								slot: slot.label,
+								size,
+							})
+						}
 						onRemove={() =>
 							dispatch({ type: 'clearSlot', slot: slot.label })
 						}
@@ -53,6 +60,13 @@ function List({ className }: Props): JSX.Element {
 						item={item}
 						onRename={(label) =>
 							dispatch({ type: 'renameMisc', id: item.id, label })
+						}
+						onSizeChange={(size) =>
+							dispatch({
+								type: 'chooseMiscSize',
+								id: item.id,
+								size,
+							})
 						}
 						onRemove={() =>
 							dispatch({ type: 'removeMisc', id: item.id })

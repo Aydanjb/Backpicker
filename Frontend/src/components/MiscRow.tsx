@@ -3,15 +3,17 @@ import type { MiscItem } from '@/lib/types.tsx';
 import { Button } from './ui/button';
 import ProductSummary from '@/components/ProductSummary.tsx';
 import RetailerLogo from '@/components/RetailerLogo.tsx';
-import { formatPrice, formatWeights } from '@/lib/utils.ts';
+import WeightPicker from '@/components/WeightPicker.tsx';
+import { formatPrice } from '@/lib/utils.ts';
 
 interface Props {
 	item: MiscItem;
 	onRename: (label: string) => void;
+	onSizeChange: (size: string) => void;
 	onRemove: () => void;
 }
 
-function MiscRow({ item, onRename, onRemove }: Props) {
+function MiscRow({ item, onRename, onSizeChange, onRemove }: Props) {
 	const { product } = item;
 
 	return (
@@ -30,7 +32,9 @@ function MiscRow({ item, onRename, onRemove }: Props) {
 			<TableCell>
 				<ProductSummary product={product} />
 			</TableCell>
-			<TableCell>{formatWeights(product.weights)}</TableCell>
+			<TableCell>
+				<WeightPicker entry={item} onChange={onSizeChange} />
+			</TableCell>
 			<TableCell className="font-bold text-green-600">
 				{formatPrice(product.priceCents)}
 			</TableCell>

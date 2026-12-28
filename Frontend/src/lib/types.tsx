@@ -21,13 +21,17 @@ export interface Slot {
 	label: string;
 }
 
-export interface MiscItem {
+export interface KitEntry {
+	product: Product;
+	size?: string;
+}
+
+export interface MiscItem extends KitEntry {
 	id: string;
 	label: string;
-	product: Product;
 }
 
 export interface Kit {
-	slots: Partial<Record<string, Product>>;
+	slots: Partial<Record<string, KitEntry>>;
 	misc: MiscItem[];
 }

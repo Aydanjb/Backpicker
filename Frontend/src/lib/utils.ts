@@ -18,12 +18,6 @@ export function formatWeight(grams: number): string {
 	return lbs ? `${lbs} lb ${rem} oz` : `${rem} oz`;
 }
 
-export function lightestGrams(weights: Weight[]): number | undefined {
-	return weights.length
-		? Math.min(...weights.map((w) => w.grams))
-		: undefined;
-}
-
 export function formatWeights(weights: Weight[]): string {
 	if (!weights.length) return '—';
 

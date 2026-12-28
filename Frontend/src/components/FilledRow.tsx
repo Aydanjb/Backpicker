@@ -1,18 +1,22 @@
 ﻿import { Link } from 'react-router';
 import { TableCell, TableRow } from '@/components/ui/table';
-import type { Product, Slot } from '@/lib/types';
+import type { KitEntry, Slot } from '@/lib/types';
 import { Button } from './ui/button';
 import ProductSummary from '@/components/ProductSummary.tsx';
 import RetailerLogo from '@/components/RetailerLogo.tsx';
-import { formatPrice, formatWeights } from '@/lib/utils.ts';
+import WeightPicker from '@/components/WeightPicker.tsx';
+import { formatPrice } from '@/lib/utils.ts';
 
 interface props {
 	slot: Slot;
-	product: Product;
+	entry: KitEntry;
+	onSizeChange: (size: string) => void;
 	onRemove: () => void;
 }
 
-function FilledRow({ slot, product, onRemove }: props) {
+function FilledRow({ slot, entry, onSizeChange, onRemove }: props) {
+	const { product } = entry;
+
 	return (
 		<TableRow>
 			<TableCell className="capitalize underline">
@@ -21,7 +25,9 @@ function FilledRow({ slot, product, onRemove }: props) {
 			<TableCell>
 				<ProductSummary product={product} />
 			</TableCell>
-			<TableCell>{formatWeights(product.weights)}</TableCell>
+			<TableCell>
+				<WeightPicker entry={entry} onChange={onSizeChange} />
+			</TableCell>
 			<TableCell className="font-bold text-green-600">
 				{formatPrice(product.priceCents)}
 			</TableCell>

@@ -1,15 +1,23 @@
-﻿import type { Product, Slot } from '@/lib/types.tsx';
+﻿import type { KitEntry, Slot } from '@/lib/types.tsx';
 import EmptyRow from './EmptyRow';
 import FilledRow from '@/components/FilledRow.tsx';
 
 interface props {
 	slot: Slot;
-	product: Product | undefined;
+	entry: KitEntry | undefined;
+	onSizeChange: (size: string) => void;
 	onRemove: () => void;
 }
-function ListRow({ slot, product, onRemove }: props) {
-	if (!product) return <EmptyRow slot={slot} />;
-	return <FilledRow slot={slot} product={product} onRemove={onRemove} />;
+function ListRow({ slot, entry, onSizeChange, onRemove }: props) {
+	if (!entry) return <EmptyRow slot={slot} />;
+	return (
+		<FilledRow
+			slot={slot}
+			entry={entry}
+			onSizeChange={onSizeChange}
+			onRemove={onRemove}
+		/>
+	);
 }
 
 export default ListRow;
