@@ -1,6 +1,8 @@
-﻿import { TableCell, TableRow } from '@/components/ui/table';
+﻿import { Link } from 'react-router';
+import { TableCell, TableRow } from '@/components/ui/table';
 import type { Product, Slot } from '@/lib/types';
 import { Button } from './ui/button';
+import ProductSummary from '@/components/ProductSummary.tsx';
 import RetailerLogo from '@/components/RetailerLogo.tsx';
 import { formatPrice, formatWeights } from '@/lib/utils.ts';
 
@@ -14,24 +16,10 @@ function FilledRow({ slot, product, onRemove }: props) {
 	return (
 		<TableRow>
 			<TableCell className="capitalize underline">
-				<a href="">{slot.label}</a>
+				<Link to={`/products/${slot.label}`}>{slot.label}</Link>
 			</TableCell>
 			<TableCell>
-				<div className="flex flex-row items-center gap-2">
-					{product.image && (
-						<img
-							src={product.image}
-							alt=""
-							className="size-12 object-contain mix-blend-multiply"
-						/>
-					)}
-					<a
-						href={product.link}
-						className="font-semibold hover:underline"
-					>
-						{product.name}
-					</a>
-				</div>
+				<ProductSummary product={product} />
 			</TableCell>
 			<TableCell>{formatWeights(product.weights)}</TableCell>
 			<TableCell className="font-bold text-green-600">

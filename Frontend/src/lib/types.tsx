@@ -21,4 +21,13 @@ export interface Slot {
 	label: string;
 }
 
-export type Kit = Record<string, Product | undefined>;
+export interface MiscItem {
+	id: string;
+	label: string;
+	product: Product;
+}
+
+export interface Kit {
+	slots: Partial<Record<string, Product>>;
+	misc: MiscItem[];
+}

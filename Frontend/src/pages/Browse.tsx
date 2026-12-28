@@ -1,5 +1,6 @@
-﻿import type { ReactNode } from 'react';
+﻿import { type ReactNode, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button.tsx';
 import {
 	Table,
@@ -9,33 +10,61 @@ import {
 	TableHeader,
 	TableRow,
 } from '@/components/ui/table.tsx';
-import { formatPrice, formatRating, formatWeights } from '@/lib/utils.ts';
-import { useQuery } from '@tanstack/react-query';
-import type { Product } from '@/lib/types.tsx';
+import ProductSummary from '@/components/ProductSummary.tsx';
 import RetailerLogo from '@/components/RetailerLogo.tsx';
+import { addMiscItem, MISC } from '@/lib/kit.ts';
+import { useKit } from '@/lib/kitContext.ts';
+import type { Product } from '@/lib/types.tsx';
+import { useDebouncedValue } from '@/lib/useDebouncedValue.ts';
+import { formatPrice, formatRating, formatWeights } from '@/lib/utils.ts';
 
 const COLUMN_COUNT = 5;
 
 function Browse() {
 	const { item = '' } = useParams();
 	const navigate = useNavigate();
+	const { dispatch } = useKit();
+	const [search, setSearch] = useState('');
+	const query = useDebouncedValue(search.trim(), 300);
+
+	const isMisc = item.toLowerCase() === MISC;
+	const slot = isMisc ? undefined : item;
 
 	const { data, isPending, isError } = useQuery({
-		queryKey: ['products', item],
-		queryFn: () => getProducts(item),
+		queryKey: ['products', slot ?? MISC, query],
+		queryFn: () => getProducts(slot, query),
 		enabled: item !== '',
+		placeholderData: keepPreviousData,
 	});
+
+	function select(product: Product) {
+		dispatch(
+			slot ? { type: 'selectSlot', slot, product } : addMiscItem(product)
+		);
+		navigate('/');
+	}
 
 	return (
 		<div className="flex flex-col gap-4">
 			<div className="flex items-center justify-between">
 				<h2 className="text-2xl font-bold capitalize">
-					Choose a {item}
+					{isMisc ? 'Add a misc item' : `Choose a ${item}`}
 				</h2>
 				<Button variant="outline" onClick={() => navigate('/')}>
 					Back to kit
 				</Button>
 			</div>
+
+			<input
+				type="search"
+				value={search}
+				onChange={(e) => setSearch(e.target.value)}
+				placeholder={
+					isMisc ? 'Search the whole catalog' : `Search ${item}s`
+				}
+				aria-label="Search products"
+				className="w-full max-w-sm rounded-md border border-input bg-transparent px-3 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+			/>
 
 			<Table>
 				<TableHeader>
@@ -58,26 +87,7 @@ function Browse() {
 						data.map((product) => (
 							<TableRow key={product.id}>
 								<TableCell>
-									<div className="flex flex-row items-center gap-3">
-										{product.image && (
-											<img
-												src={product.image}
-												alt=""
-												className="size-12 object-contain mix-blend-multiply"
-											/>
-										)}
-										<div className="flex flex-col">
-											<span className="text-sm text-muted-foreground">
-												{product.brand}
-											</span>
-											<a
-												href={product.link}
-												className="font-semibold hover:underline"
-											>
-												{product.name}
-											</a>
-										</div>
-									</div>
+									<ProductSummary product={product} />
 								</TableCell>
 								<TableCell>
 									{formatWeights(product.weights)}
@@ -98,11 +108,12 @@ function Browse() {
 												retailer={product.retailer}
 											/>
 										</a>
-										<a href={product.link}>
-											<Button className="bg-blue-600">
-												Select
-											</Button>
-										</a>
+										<Button
+											className="bg-blue-600"
+											onClick={() => select(product)}
+										>
+											{isMisc ? 'Add' : 'Select'}
+										</Button>
 									</div>
 								</TableCell>
 							</TableRow>
@@ -127,10 +138,15 @@ function MessageRow({ children }: { children: ReactNode }) {
 	);
 }
 
-async function getProducts(slot: string): Promise<Product[]> {
-	const response = await fetch(
-		`/api/products/search?slot=${encodeURIComponent(slot)}`
-	);
+async function getProducts(
+	slot: string | undefined,
+	query: string
+): Promise<Product[]> {
+	const params = new URLSearchParams();
+	if (slot) params.set('slot', slot);
+	if (query) params.set('query', query);
+
+	const response = await fetch(`/api/products/search?${params}`);
 	if (!response.ok) throw new Error(`Search failed: ${response.status}`);
 	return response.json();
 }
