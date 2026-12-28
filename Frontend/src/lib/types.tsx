@@ -1,10 +1,19 @@
-﻿export interface Product {
+﻿export interface Weight {
+	size: string;
+	grams: number;
+}
+
+export interface Product {
 	id: number;
 	name: string;
+	brand: string;
 	priceCents: number;
-	weights?: Array<string> | string;
-	link?: string;
-	image?: string;
+	link: string;
+	image: string | null;
+	retailer: string;
+	rating: number | null;
+	reviewCount: number;
+	weights: Weight[];
 }
 
 export interface Slot {
@@ -12,4 +21,17 @@ export interface Slot {
 	label: string;
 }
 
-export type Kit = Record<string, Product | undefined>;
+export interface KitEntry {
+	product: Product;
+	size?: string;
+}
+
+export interface MiscItem extends KitEntry {
+	id: string;
+	label: string;
+}
+
+export interface Kit {
+	slots: Partial<Record<string, KitEntry>>;
+	misc: MiscItem[];
+}

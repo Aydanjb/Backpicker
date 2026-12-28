@@ -1,6 +1,8 @@
-import type { Product } from '@/lib/types.tsx';
+import type { Weight } from '@/lib/types.tsx';
 
 export { cn } from 'cn';
+
+const GRAMS_PER_OUNCE = 28.349523125;
 
 export function formatPrice(cents: number): string {
 	return (cents / 100).toLocaleString('en-US', {
@@ -9,16 +11,26 @@ export function formatPrice(cents: number): string {
 	});
 }
 
-export function parseOunces(weights: Product['weights']): number {
-	const w = Array.isArray(weights) ? weights[0] : weights;
-	if (!w) return 0;
-	const lbs = /([\d.]+)\s*lb/i.exec(w);
-	const oz = /([\d.]+)\s*oz/i.exec(w);
-	return (lbs ? parseFloat(lbs[1]) * 16 : 0) + (oz ? parseFloat(oz[1]) : 0);
+export function formatWeight(grams: number): string {
+	const ounces = grams / GRAMS_PER_OUNCE;
+	const lbs = Math.floor(ounces / 16);
+	const rem = Math.round((ounces % 16) * 10) / 10;
+	return lbs ? `${lbs} lb ${rem} oz` : `${rem} oz`;
 }
 
-export function formatWeight(oz: number): string {
-	const lbs = Math.floor(oz / 16);
-	const rem = Math.round((oz % 16) * 10) / 10;
-	return lbs ? `${lbs} lb ${rem} oz` : `${rem} oz`;
+export function formatWeights(weights: Weight[]): string {
+	if (!weights.length) return '—';
+
+	const grams = weights.map((w) => w.grams);
+	const min = Math.min(...grams);
+	const max = Math.max(...grams);
+	return min === max
+		? formatWeight(min)
+		: `${formatWeight(min)} – ${formatWeight(max)}`;
+}
+
+export function formatRating(rating: number | null, reviewCount: number) {
+	return rating === null
+		? 'No reviews'
+		: `${rating.toFixed(1)} ★ (${reviewCount})`;
 }

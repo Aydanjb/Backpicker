@@ -1,4 +1,4 @@
-﻿import { type JSX, useState } from 'react';
+﻿import type { JSX } from 'react';
 import {
 	Table,
 	TableBody,
@@ -8,71 +8,92 @@ import {
 	TableHeader,
 	TableRow,
 } from '@/components/ui/table';
+import EmptyRow from '@/components/EmptyRow.tsx';
 import ListRow from './ListRow';
-import type { Kit, Product, Slot } from '@/lib/types.tsx';
-import { formatPrice, formatWeight, parseOunces } from '@/lib/utils.ts';
+import MiscRow from '@/components/MiscRow.tsx';
+import { kitTotals, MISC, SLOTS } from '@/lib/kit.ts';
+import { useKit } from '@/lib/kitContext.ts';
+import { formatPrice, formatWeight } from '@/lib/utils.ts';
 
 type Props = {
 	className?: string;
 };
 
 function List({ className }: Props): JSX.Element {
-	const [kit, _setKit] = useState<Kit>({
-		Backpack: {
-			id: 0,
-			name: "Osprey Stratos 24 Pack - Men's",
-			priceCents: 14999,
-			weights: ['2 lbs. 15.2 oz.'],
-			link: 'https://www.rei.com/product/C03941/osprey-stratos-24-pack-mens',
-			image: 'https://www.rei.com/media/3c00cd80-0f87-400f-9fc0-0bc7d78d033b',
-		},
-	});
-
-	const slots: Slot[] = [
-		{ id: 1, label: 'Backpack' },
-		{ id: 2, label: 'Shelter' },
-		{ id: 3, label: 'Sleeping Bag' },
-		{ id: 4, label: 'Sleeping Pad' },
-		{ id: 5, label: 'Pillow' },
-	];
-
-	const products = Object.values(kit).filter((p): p is Product => !!p);
-	const totals = products.reduce(
-		(acc, p) => ({
-			priceCents: acc.priceCents + p.priceCents,
-			ounces: acc.ounces + parseOunces(p.weights),
-		}),
-		{ priceCents: 0, ounces: 0 }
-	);
+	const { kit, dispatch } = useKit();
+	const totals = kitTotals(kit);
 
 	return (
-		<Table className={className}>
+		<Table className={`min-w-4xl table-fixed ${className ?? ''}`}>
 			<TableHeader>
 				<TableRow>
-					<TableHead>Item</TableHead>
+					<TableHead className="w-44">Item</TableHead>
 					<TableHead>Selection</TableHead>
-					<TableHead>Weight</TableHead>
-					<TableHead>Price</TableHead>
-					<TableHead>Where</TableHead>
+					<TableHead className="w-52">Weight</TableHead>
+					<TableHead className="w-28">Price</TableHead>
+					<TableHead className="w-28">Where</TableHead>
+					<TableHead className="w-36">
+						<span className="sr-only">Actions</span>
+					</TableHead>
 				</TableRow>
 			</TableHeader>
 			<TableBody>
-				{slots.map((slot) => (
+				{SLOTS.map((slot) => (
 					<ListRow
 						key={slot.id}
 						slot={slot}
-						product={kit[slot.label]}
-						onSelect={() => 'a'}
-						onRemove={() => 'b'}
+						entry={kit.slots[slot.label]}
+						onSizeChange={(size) =>
+							dispatch({
+								type: 'chooseSlotSize',
+								slot: slot.label,
+								size,
+							})
+						}
+						onRemove={() =>
+							dispatch({ type: 'clearSlot', slot: slot.label })
+						}
 					/>
 				))}
+				{kit.misc.map((item) => (
+					<MiscRow
+						key={item.id}
+						item={item}
+						onRename={(label) =>
+							dispatch({ type: 'renameMisc', id: item.id, label })
+						}
+						onSizeChange={(size) =>
+							dispatch({
+								type: 'chooseMiscSize',
+								id: item.id,
+								size,
+							})
+						}
+						onRemove={() =>
+							dispatch({ type: 'removeMisc', id: item.id })
+						}
+					/>
+				))}
+				<EmptyRow
+					label={
+						<span className="font-medium text-muted-foreground">
+							Misc
+						</span>
+					}
+					to={`/products/${MISC}`}
+					action="Add a misc item"
+				/>
 			</TableBody>
 			<TableFooter>
-				<TableRow className="text-xl font-bold">
+				<TableRow className="text-base font-semibold">
 					<TableCell colSpan={2}>Total</TableCell>
-					<TableCell>{formatWeight(totals.ounces)}</TableCell>
-					<TableCell>{formatPrice(totals.priceCents)}</TableCell>
-					<TableCell />
+					<TableCell className="tabular-nums">
+						{formatWeight(totals.grams)}
+					</TableCell>
+					<TableCell className="tabular-nums">
+						{formatPrice(totals.priceCents)}
+					</TableCell>
+					<TableCell colSpan={2} />
 				</TableRow>
 			</TableFooter>
 		</Table>
