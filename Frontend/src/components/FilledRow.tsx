@@ -1,8 +1,8 @@
 ﻿import { TableCell, TableRow } from '@/components/ui/table';
 import type { Product, Slot } from '@/lib/types';
 import { Button } from './ui/button';
-import REILogo from '@/assets/REI_idsW56ot2c_0.svg';
-import { formatPrice } from '@/lib/utils.ts';
+import RetailerLogo from '@/components/RetailerLogo.tsx';
+import { formatPrice, formatWeights } from '@/lib/utils.ts';
 
 interface props {
 	slot: Slot;
@@ -18,13 +18,13 @@ function FilledRow({ slot, product, onRemove }: props) {
 			</TableCell>
 			<TableCell>
 				<div className="flex flex-row items-center gap-2">
-					<img
-						src={product.image}
-						alt=""
-						className="mix-blend-multiply"
-						width="5%"
-						height="2%"
-					/>
+					{product.image && (
+						<img
+							src={product.image}
+							alt=""
+							className="size-12 object-contain mix-blend-multiply"
+						/>
+					)}
 					<a
 						href={product.link}
 						className="font-semibold hover:underline"
@@ -33,14 +33,14 @@ function FilledRow({ slot, product, onRemove }: props) {
 					</a>
 				</div>
 			</TableCell>
-			<TableCell>{product.weights}</TableCell>
+			<TableCell>{formatWeights(product.weights)}</TableCell>
 			<TableCell className="font-bold text-green-600">
 				{formatPrice(product.priceCents)}
 			</TableCell>
 			<TableCell>
 				<div className="flex flex-row gap-6">
 					<a href={product.link}>
-						<img src={REILogo} alt="REI Logo" width="50" />
+						<RetailerLogo retailer={product.retailer} />
 					</a>
 					<div className="space-x-2">
 						<a href={product.link}>

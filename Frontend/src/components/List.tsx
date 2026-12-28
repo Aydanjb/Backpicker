@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/table';
 import ListRow from './ListRow';
 import type { Kit, Product, Slot } from '@/lib/types.tsx';
-import { formatPrice, formatWeight, parseOunces } from '@/lib/utils.ts';
+import { formatPrice, formatWeight, lightestGrams } from '@/lib/utils.ts';
 
 type Props = {
 	className?: string;
@@ -21,10 +21,14 @@ function List({ className }: Props): JSX.Element {
 		Backpack: {
 			id: 0,
 			name: "Osprey Stratos 24 Pack - Men's",
+			brand: 'Osprey',
 			priceCents: 14999,
-			weights: ['2 lbs. 15.2 oz.'],
 			link: 'https://www.rei.com/product/C03941/osprey-stratos-24-pack-mens',
 			image: 'https://www.rei.com/media/3c00cd80-0f87-400f-9fc0-0bc7d78d033b',
+			retailer: 'rei',
+			rating: null,
+			reviewCount: 0,
+			weights: [{ size: '', grams: 1338 }],
 		},
 	});
 
@@ -40,9 +44,9 @@ function List({ className }: Props): JSX.Element {
 	const totals = products.reduce(
 		(acc, p) => ({
 			priceCents: acc.priceCents + p.priceCents,
-			ounces: acc.ounces + parseOunces(p.weights),
+			grams: acc.grams + (lightestGrams(p.weights) ?? 0),
 		}),
-		{ priceCents: 0, ounces: 0 }
+		{ priceCents: 0, grams: 0 }
 	);
 
 	return (
@@ -70,7 +74,7 @@ function List({ className }: Props): JSX.Element {
 			<TableFooter>
 				<TableRow className="text-xl font-bold">
 					<TableCell colSpan={2}>Total</TableCell>
-					<TableCell>{formatWeight(totals.ounces)}</TableCell>
+					<TableCell>{formatWeight(totals.grams)}</TableCell>
 					<TableCell>{formatPrice(totals.priceCents)}</TableCell>
 					<TableCell />
 				</TableRow>
