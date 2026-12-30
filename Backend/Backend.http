@@ -9,3 +9,26 @@ GET {{Backend_HostAddress}}/api/products/search?slot=Sleeping%20Pad
 Accept: application/json
 
 ###
+
+POST {{Backend_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Password1!"
+}
+
+###
+
+POST {{Backend_HostAddress}}/api/auth/login?useCookies=true
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Password1!"
+}
+
+###
+
+GET {{Backend_HostAddress}}/api/auth/manage/info
+Accept: application/json
