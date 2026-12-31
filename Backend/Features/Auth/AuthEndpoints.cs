@@ -9,5 +9,11 @@ public static class AuthEndpoints
         var group = app.MapGroup("/api/auth");
 
         group.MapIdentityApi<IdentityUser>();
+        
+        group.MapGet("/me", GetCurrentUser.Handle)
+            .RequireAuthorization();
+        
+        group.MapPost("/logout", Logout.Handle)
+            .RequireAuthorization();
     }
 }

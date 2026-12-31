@@ -30,5 +30,12 @@ Content-Type: application/json
 
 ###
 
-GET {{Backend_HostAddress}}/api/auth/manage/info
+POST {{Backend_HostAddress}}/api/auth/logout
+Content-Type: application/json
+
+{}
+
+###
+
+GET {{Backend_HostAddress}}/api/auth/me
 Accept: application/json
