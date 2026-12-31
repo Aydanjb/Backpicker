@@ -3,6 +3,7 @@ import { Link, Route, Routes } from 'react-router';
 import Browse from '@/pages/Browse.tsx';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import KitProvider from '@/components/KitProvider.tsx';
+import UserStatus from '@/components/UserStatus.tsx';
 
 const queryClient = new QueryClient();
 
@@ -14,6 +15,7 @@ function App() {
 					<h1 className="text-3xl font-bold">
 						<Link to="/">Backpicker</Link>
 					</h1>
+					<UserStatus />
 					<Routes>
 						<Route path="/" element={<List />} />
 						<Route path="/products/:item" element={<Browse />} />

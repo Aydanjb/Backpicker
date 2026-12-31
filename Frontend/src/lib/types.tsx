@@ -35,3 +35,12 @@ export interface Kit {
 	slots: Partial<Record<string, KitEntry>>;
 	misc: MiscItem[];
 }
+
+export interface Credentials {
+	email: string;
+	password: string;
+}
+
+export interface CurrentUser {
+	email: string;
+}
