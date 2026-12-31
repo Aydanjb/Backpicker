@@ -49,7 +49,15 @@ async function register(payload: Credentials): Promise<void> {
 		},
 		body: JSON.stringify(payload),
 	});
-	if (!response.ok) throw new Error(`Register failed: ${response.status}`);
+	if (!response.ok) {
+		const problem = await response.json().catch(() => null);
+		const messages = problem?.errors
+			? Object.values(problem.errors).flat()
+			: [];
+		throw new Error(
+			messages.join(' ') || `Register failed: ${response.status}`
+		);
+	}
 }
 
 export function useRegister() {

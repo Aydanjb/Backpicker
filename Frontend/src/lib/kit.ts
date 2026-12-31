@@ -151,6 +151,5 @@ function upgradeSlots(slots: Kit['slots']): Kit['slots'] {
 export function saveKit(kit: Kit) {
 	try {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(kit));
-	} catch {
-	}
+	} catch {}
 }
